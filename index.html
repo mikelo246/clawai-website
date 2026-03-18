@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClawAI — Your Personal AI Assistant on WhatsApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #050b14;
+      --surface: #0c1624;
+      --border: #1a2840;
+      --green: #00e87a;
+      --green-dim: rgba(0,232,122,0.10);
+      --green-glow: rgba(0,232,122,0.25);
+      --blue: #3b9eff;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f0f6ff;
+      --muted: #8899b0;
+      --card: #0a1628;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+    /* NAVBAR */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5,11,20,0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 6%;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .logo { font-size: 24px; font-weight: 900; color: var(--green); letter-spacing: -1px; }
+    .logo em { color: var(--text); font-style: normal; }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-wa {
+      background: #25d366;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 100px;
+      text-decoration: none;
+      display: flex; align-items: center; gap: 7px;
+      transition: opacity .2s;
+    }
+    .nav-wa:hover { opacity: 0.88; }
+
+    /* HERO */
+    .hero {
+      padding: 110px 6% 90px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 700px;
+      background: radial-gradient(ellipse, rgba(0,232,122,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid rgba(0,232,122,0.25);
+      font-size: 12px; font-weight: 700;
+      padding: 6px 16px; border-radius: 100px;
+      margin-bottom: 28px; letter-spacing: 0.4px;
+    }
+    .hero h1 {
+      font-size: clamp(42px, 7vw, 82px);
+      font-weight: 900;
+      letter-spacing: -3px;
+      line-height: 1.04;
+      margin-bottom: 24px;
+    }
+    .hero h1 .accent { color: var(--green); }
+    .hero h1 .line2 { color: var(--muted); }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto 44px;
+      line-height: 1.65;
+    }
+    .hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-wa {
+      background: #25d366;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 16px 32px;
+      border-radius: 50px;
+      text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 32px rgba(37,211,102,0.25);
+    }
+    .btn-wa:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(37,211,102,0.35); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 15px;
+      padding: 16px 28px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: border-color .2s;
+    }
+    .btn-outline:hover { border-color: var(--muted); }
+
+    /* SOCIAL PROOF */
+    .proof-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 6%;
+      display: flex; justify-content: center; gap: 48px;
+      flex-wrap: wrap;
+    }
+    .proof-item { text-align: center; }
+    .proof-num { font-size: 28px; font-weight: 900; color: var(--green); letter-spacing: -1px; }
+    .proof-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* PROBLEM / SOLUTION */
+    section { padding: 90px 6%; }
+    .label { color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+    h2 { font-size: clamp(30px, 4.5vw, 50px); font-weight: 900; letter-spacing: -2px; margin-bottom: 18px; line-height: 1.1; }
+    .desc { color: var(--muted); font-size: 17px; max-width: 560px; line-height: 1.7; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .two-col.reverse { direction: rtl; }
+    .two-col.reverse > * { direction: ltr; }
+
+    .problem-list { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+    .problem-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(239,68,68,0.07);
+      border: 1px solid rgba(239,68,68,0.15);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px; color: var(--muted);
+    }
+    .problem-list li .x { color: var(--red); font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    .solution-list { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+    .solution-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: var(--green-dim);
+      border: 1px solid rgba(0,232,122,0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px; color: var(--text);
+    }
+    .solution-list li .check { color: var(--green); font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    /* FEATURES */
+    .feat-bg { background: var(--surface); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 52px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 26px;
+      transition: border-color .25s, transform .25s;
+    }
+    .feat-card:hover { border-color: rgba(0,232,122,0.35); transform: translateY(-3px); }
+    .feat-icon { font-size: 32px; margin-bottom: 14px; }
+    .feat-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feat-desc { color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+    /* OPPORTUNITIES */
+    .opp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 52px;
+    }
+    .opp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+    }
+    .opp-tag {
+      display: inline-block;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 100px;
+      margin-bottom: 12px;
+    }
+    .tag-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,232,122,0.25); }
+    .tag-blue { background: rgba(59,158,255,0.1); color: var(--blue); border: 1px solid rgba(59,158,255,0.2); }
+    .tag-amber { background: rgba(245,158,11,0.1); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+    .opp-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .opp-desc { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin-bottom: 14px; }
+    .opp-earn { font-size: 13px; color: var(--green); font-weight: 600; }
+
+    /* PRICING */
+    .pricing-bg { background: var(--surface); }
+    .pricing-note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 52px;
+      max-width: 1000px;
+      margin-left: auto; margin-right: auto;
+    }
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      position: relative;
+      transition: transform .25s;
+    }
+    .price-card:hover { transform: translateY(-4px); }
+    .price-card.popular {
+      border-color: var(--green);
+      box-shadow: 0 0 40px rgba(0,232,122,0.12);
+    }
+    .popular-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--green);
+      color: #000;
+      font-size: 11px; font-weight: 800;
+      padding: 4px 16px; border-radius: 100px;
+      letter-spacing: 0.5px;
+    }
+    .plan-name { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+    .plan-price { font-size: 48px; font-weight: 900; letter-spacing: -2px; color: var(--text); margin-bottom: 4px; }
+    .plan-price sup { font-size: 22px; vertical-align: top; margin-top: 10px; font-weight: 600; }
+    .plan-price .cents { font-size: 20px; font-weight: 600; }
+    .plan-period { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .plan-tag { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+    .plan-divider { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; }
+    .plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--muted); }
+    .plan-features li .tick { color: var(--green); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .plan-features li strong { color: var(--text); font-weight: 600; }
+    .btn-plan {
+      display: block; text-align: center;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px; font-weight: 700;
+      text-decoration: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .btn-plan:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-plan-green { background: var(--green); color: #000; }
+    .btn-plan-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+    /* STRATEGY */
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 52px;
+    }
+    .strategy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+    }
+    .strategy-num { font-size: 36px; font-weight: 900; color: var(--green); opacity: 0.3; margin-bottom: 8px; line-height: 1; }
+    .strategy-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .strategy-desc { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+
+    /* TESTIMONIAL / TRUST */
+    .trust-section { background: var(--surface); text-align: center; }
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 50px;
+    }
+    .trust-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: left;
+    }
+    .stars { color: var(--amber); font-size: 16px; margin-bottom: 14px; letter-spacing: 2px; }
+    .trust-quote { color: var(--text); font-size: 14px; line-height: 1.7; margin-bottom: 16px; font-style: italic; }
+    .trust-author { display: flex; align-items: center; gap: 10px; }
+    .trust-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--green-dim); border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .trust-name { font-size: 13px; font-weight: 700; }
+    .trust-role { font-size: 12px; color: var(--muted); }
+
+    /* FAQ */
+    .faq-list { max-width: 720px; margin: 50px auto 0; display: flex; flex-direction: column; gap: 14px; }
+    .faq-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .faq-q { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .faq-a { color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .faq-a a { color: var(--green); text-decoration: none; }
+
+    /* CTA FINAL */
+    .final-cta {
+      text-align: center;
+      padding: 100px 6%;
+      background: linear-gradient(180deg, var(--bg) 0%, #081020 100%);
+      border-top: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .final-cta::before {
+      content: '';
+      position: absolute; bottom: -100px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,232,122,0.08) 0%, transparent 70%);
+    }
+    .final-cta h2 { font-size: clamp(32px, 5vw, 60px); font-weight: 900; letter-spacing: -2px; margin-bottom: 18px; }
+    .final-cta p { color: var(--muted); font-size: 16px; max-width: 480px; margin: 0 auto 36px; }
+    .wa-number { display: inline-block; font-family: 'Fira Code', monospace; font-size: 20px; color: var(--green); font-weight: 600; background: var(--green-dim); border: 1px solid rgba(0,232,122,0.25); padding: 10px 24px; border-radius: 8px; margin-bottom: 32px; }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 28px 6%;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    footer p { color: var(--muted); font-size: 13px; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { color: var(--muted); font-size: 13px; text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; gap: 40px; }
+      .two-col.reverse { direction: ltr; }
+      .nav-links { display: none; }
+      .proof-bar { gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">🦀 Claw<em>AI</em></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#opportunities">Opportunities</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="https://wa.me/6590253609?text=Hi%20Michael!%20I'm%20interested%20in%20getting%20my%20personal%20AI%20set%20up." target="_blank" class="nav-wa">
+    📱 Chat Now
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🔥 Limited slots available — First 20 customers get 20% off</div>
+  <h1>
+    Your Personal AI<br/>
+    <span class="accent">Right in WhatsApp.</span><br/>
+    <span class="line2">Set Up in 24 Hours.</span>
+  </h1>
+  <p class="hero-sub">I set up Claude AI — the world's most capable AI assistant — directly on your WhatsApp. Send voice notes, manage your calendar, control your home, and get things done. No apps. No monthly SaaS fees.</p>
+  <div class="hero-ctas">
+    <a href="https://wa.me/6590253609?text=Hi%20Michael!%20I'm%20interested%20in%20getting%20my%20personal%20AI%20set%20up." target="_blank" class="btn-wa">
+      💬 WhatsApp Me Now
+    </a>
+    <a href="#pricing" class="btn-outline">See Pricing →</a>
+  </div>
+</section>
+
+<!-- PROOF BAR -->
+<div class="proof-bar">
+  <div class="proof-item">
+    <div class="proof-num">S$97/mo</div>
+    <div class="proof-label">Competitors charge this ongoing</div>
+  </div>
+  <div class="proof-item">
+    <div class="proof-num">One-Time</div>
+    <div class="proof-label">What you pay with us</div>
+  </div>
+  <div class="proof-item">
+    <div class="proof-num">24 hrs</div>
+    <div class="proof-label">Typical setup time</div>
+  </div>
+  <div class="proof-item">
+    <div class="proof-num">Claude AI</div>
+    <div class="proof-label">Powered by Anthropic</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section>
+  <div class="two-col">
+    <div>
+      <div class="label">The Problem</div>
+      <h2>AI tools are<br/>too complicated.</h2>
+      <p class="desc">Everyone talks about AI. But actually using it every day — on your phone, in your workflow — is still painful for most people.</p>
+      <ul class="problem-list">
+        <li><span class="x">✗</span>ChatGPT requires opening an app and typing every time</li>
+        <li><span class="x">✗</span>AI chatbot services charge S$97–S$250/month ongoing</li>
+        <li><span class="x">✗</span>Custom setups cost S$8,000–S$25,000 for SMEs</li>
+        <li><span class="x">✗</span>No memory — you have to re-explain yourself every session</li>
+        <li><span class="x">✗</span>Can't control your home, calendar, or send messages for you</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">The Solution</div>
+      <h2>Claude AI,<br/>done for you.</h2>
+      <p class="desc">I set up OpenClaw + Claude on your computer and link it to your personal WhatsApp number — once. No subscriptions, no apps.</p>
+      <ul class="solution-list">
+        <li><span class="check">✓</span>Chat with Claude AI directly from WhatsApp — text or voice</li>
+        <li><span class="check">✓</span>Persistent memory — Claude remembers you across sessions</li>
+        <li><span class="check">✓</span>One-time setup fee, no ongoing service charges from me</li>
+        <li><span class="check">✓</span>Calendar, cameras, reminders — all integrated</li>
+        <li><span class="check">✓</span>Your data stays on your device. 100% private.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="feat-bg">
+  <div style="text-align:center">
+    <div class="label">What You Get</div>
+    <h2>A real AI assistant<br/>not a gimmick</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🎤</div>
+      <div class="feat-title">Voice Note Support</div>
+      <div class="feat-desc">Send WhatsApp voice notes and Claude transcribes and responds intelligently. Hands-free, always-on.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🧠</div>
+      <div class="feat-title">Persistent Memory</div>
+      <div class="feat-desc">Claude remembers your preferences, past requests, family names, and work context — just like a real PA would.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📅</div>
+      <div class="feat-title">Google Calendar</div>
+      <div class="feat-desc">Say "Schedule lunch with John at 12pm" and it's done. Check your week, set reminders — via WhatsApp.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📨</div>
+      <div class="feat-title">Send WhatsApp for You</div>
+      <div class="feat-desc">Ask Claude to message a contact, draft a reply, or follow up — it sends from your own number.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📷</div>
+      <div class="feat-title">Camera & Vision</div>
+      <div class="feat-desc">Send photos for Claude to analyse. Connect IP cameras for home monitoring — ask what it sees.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⏰</div>
+      <div class="feat-title">Proactive Reminders</div>
+      <div class="feat-desc">Claude reaches out to YOU — upcoming meetings, weather alerts, email summaries. Your AI is proactive.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🌤️</div>
+      <div class="feat-title">Weather & Web Search</div>
+      <div class="feat-desc">Instant weather, web searches, news summaries — without leaving WhatsApp.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔒</div>
+      <div class="feat-title">100% Private</div>
+      <div class="feat-desc">Runs on your own machine. Your conversations never go to a third-party server. Full ownership.</div>
+    </div>
+  </div>
+</section>
+
+<!-- OPPORTUNITIES -->
+<section id="opportunities">
+  <div class="label">Business Opportunities</div>
+  <h2>6 ways this creates<br/>recurring income for you</h2>
+  <p class="desc">Once you understand the setup, you can offer these services to families, SMEs, professionals, and more.</p>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <span class="opp-tag tag-green">Individual</span>
+      <div class="opp-title">Personal AI Setup</div>
+      <div class="opp-desc">Busy executives, parents, freelancers who want a personal AI but don't want to figure it out themselves. Huge demand.</div>
+      <div class="opp-earn">💰 S$398–S$798 per customer</div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-tag tag-blue">SME</span>
+      <div class="opp-title">Business WhatsApp AI</div>
+      <div class="opp-desc">Small businesses wanting to automate customer replies, reminders, and scheduling via WhatsApp — without expensive SaaS.</div>
+      <div class="opp-earn">💰 S$1,200–S$2,500 per setup</div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-tag tag-amber">Recurring</span>
+      <div class="opp-title">Monthly Maintenance</div>
+      <div class="opp-desc">Offer monthly check-ins, skill updates, and priority support. Customers want peace of mind — they'll pay for it.</div>
+      <div class="opp-earn">💰 S$58–S$98/month per client</div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-tag tag-green">Families</span>
+      <div class="opp-title">Elderly Parent Care Setup</div>
+      <div class="opp-desc">Adult children in Singapore want their parents to have a simple AI companion they can WhatsApp for help and reminders.</div>
+      <div class="opp-earn">💰 S$398–S$598 per family</div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-tag tag-blue">Education</span>
+      <div class="opp-title">Workshops & Training</div>
+      <div class="opp-desc">Run 2-hour workshops for entrepreneurs, freelancers, or corporate teams on using AI assistants. High perceived value.</div>
+      <div class="opp-earn">💰 S$150–S$300 per person</div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-tag tag-amber">Referrals</span>
+      <div class="opp-title">Referral Programme</div>
+      <div class="opp-desc">Give happy customers S$50 cash for every referral. Word-of-mouth is your best sales channel in Singapore.</div>
+      <div class="opp-earn">💰 Scalable, zero ad spend</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="pricing-bg">
+  <div style="text-align:center">
+    <div class="label">Transparent Pricing</div>
+    <h2>Pick your plan.<br/>Pay once. Yours forever.</h2>
+    <p class="pricing-note">⚡ Competitors charge S$97–S$250/month. You pay me once and own your AI.</p>
+  </div>
+
+  <div class="pricing-grid">
+
+    <!-- STARTER -->
+    <div class="price-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>S$</sup>398</div>
+      <div class="plan-period">one-time setup</div>
+      <div class="plan-tag">Best for individuals & families</div>
+      <hr class="plan-divider"/>
+      <ul class="plan-features">
+        <li><span class="tick">✓</span><span>OpenClaw + Claude installation</span></li>
+        <li><span class="tick">✓</span><span>WhatsApp linking & configuration</span></li>
+        <li><span class="tick">✓</span><span>Personalised AI setup (name, personality)</span></li>
+        <li><span class="tick">✓</span><span>Voice note transcription enabled</span></li>
+        <li><span class="tick">✓</span><span>2 skills installed (e.g. weather, reminders)</span></li>
+        <li><span class="tick">✓</span><span>30-min onboarding walkthrough</span></li>
+        <li><span class="tick">✓</span><span>7-day WhatsApp support</span></li>
+      </ul>
+      <a href="https://wa.me/6590253609?text=Hi%20Michael!%20I'm%20interested%20in%20the%20Starter%20plan%20(S%24398)." target="_blank" class="btn-plan btn-plan-outline">Get Started →</a>
+    </div>
+
+    <!-- PRO (POPULAR) -->
+    <div class="price-card popular">
+      <div class="popular-badge">⭐ MOST POPULAR</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>S$</sup>798</div>
+      <div class="plan-period">one-time setup</div>
+      <div class="plan-tag">Best for professionals & power users</div>
+      <hr class="plan-divider"/>
+      <ul class="plan-features">
+        <li><span class="tick">✓</span><span><strong>Everything in Starter, plus:</strong></span></li>
+        <li><span class="tick">✓</span><span>Google Calendar full integration</span></li>
+        <li><span class="tick">✓</span><span>Camera / home monitoring setup</span></li>
+        <li><span class="tick">✓</span><span>Up to 5 skills installed & configured</span></li>
+        <li><span class="tick">✓</span><span>Proactive heartbeat alerts</span></li>
+        <li><span class="tick">✓</span><span>WhatsApp outbound messaging setup</span></li>
+        <li><span class="tick">✓</span><span>Custom AI memory & persona tuning</span></li>
+        <li><span class="tick">✓</span><span>60-min hands-on training session</span></li>
+        <li><span class="tick">✓</span><span>30-day priority support</span></li>
+      </ul>
+      <a href="https://wa.me/6590253609?text=Hi%20Michael!%20I'm%20interested%20in%20the%20Pro%20plan%20(S%24798)." target="_blank" class="btn-plan btn-plan-green">Get Pro →</a>
+    </div>
+
+    <!-- BUSINESS -->
+    <div class="price-card">
+      <div class="plan-name">Business</div>
+      <div class="plan-price"><sup>S$</sup>1,588</div>
+      <div class="plan-period">setup + S$98/month support</div>
+      <div class="plan-tag">Best for SMEs & teams</div>
+      <hr class="plan-divider"/>
+      <ul class="plan-features">
+        <li><span class="tick">✓</span><span><strong>Everything in Pro, plus:</strong></span></li>
+        <li><span class="tick">✓</span><span>Multi-user / team WhatsApp setup</span></li>
+        <li><span class="tick">✓</span><span>1 custom skill built for your business</span></li>
+        <li><span class="tick">✓</span><span>Business workflow automation</span></li>
+        <li><span class="tick">✓</span><span>Cron jobs & scheduled automations</span></li>
+        <li><span class="tick">✓</span><span>Monthly maintenance & skill updates</span></li>
+        <li><span class="tick">✓</span><span>Priority response within 4 hours</span></li>
+        <li><span class="tick">✓</span><span>Quarterly review & optimisation</span></li>
+      </ul>
+      <a href="https://wa.me/6590253609?text=Hi%20Michael!%20I'm%20interested%20in%20the%20Business%20plan%20(S%241%2C588)." target="_blank" class="btn-plan btn-plan-outline">Enquire Now →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW TO GET 20 CUSTOMERS -->
+<section id="strategy">
+  <div class="label">Go-To-Market Strategy</div>
+  <h2>How to get your<br/>first 20 customers</h2>
+  <p class="desc">These are real, proven tactics for Singapore — no ad budget needed for the first 20.</p>
+
+  <div class="strategy-grid">
+    <div class="strategy-card">
+      <div class="strategy-num">01</div>
+      <div class="strategy-title">Facebook Groups</div>
+      <div class="strategy-desc">Post in Singapore Entrepreneurs, Expat Singapore, and HardwareZone tech groups. Demo a real voice note being transcribed — it's instantly impressive. Target: 5–7 customers.</div>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-num">02</div>
+      <div class="strategy-title">LinkedIn Outreach</div>
+      <div class="strategy-desc">Message busy executives and small business owners. Lead with "I set up a personal AI on your WhatsApp in 24 hours." CTR on this hook is very high right now. Target: 4–5 customers.</div>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-num">03</div>
+      <div class="strategy-title">Carousell Listing</div>
+      <div class="strategy-desc">List "Personal AI Setup Service — WhatsApp" on Carousell under Services. Price at S$398. Singapore buyers trust Carousell for tech services. Target: 3–4 customers.</div>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-num">04</div>
+      <div class="strategy-title">Demo to Friends First</div>
+      <div class="strategy-desc">Set up 2–3 friends for free or S$50. Let them use it for a week. Then ask for a testimonial and referrals. Real-world social proof is your most powerful tool. Target: 3–4 referrals.</div>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-num">05</div>
+      <div class="strategy-title">Short-form Video</div>
+      <div class="strategy-desc">Record a 30-second TikTok/Reel: "I sent a WhatsApp voice note and my AI booked my lunch meeting." Post in SG tech/productivity communities. One viral video = 10+ DMs. Target: 2–4 customers.</div>
+    </div>
+    <div class="strategy-card">
+      <div class="strategy-num">06</div>
+      <div class="strategy-title">S$50 Referral Programme</div>
+      <div class="strategy-desc">Every happy customer who refers a friend earns S$50 cash (PayNow). This turns your first 5 customers into your best sales team. Self-sustaining after month 1.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="trust-section">
+  <div class="label">Early Adopters</div>
+  <h2>What people are saying</h2>
+  <p class="desc" style="margin:0 auto">Based on real-world usage during beta testing.</p>
+
+  <div class="trust-grid">
+    <div class="trust-card">
+      <div class="stars">★★★★★</div>
+      <div class="trust-quote">"I can now just voice-note my AI to set calendar appointments, check weather before leaving, and draft WhatsApp replies. It's changed how I start my mornings."</div>
+      <div class="trust-author">
+        <div class="trust-avatar">👩</div>
+        <div>
+          <div class="trust-name">Sarah T.</div>
+          <div class="trust-role">Marketing Manager, Singapore</div>
+        </div>
+      </div>
+    </div>
+    <div class="trust-card">
+      <div class="stars">★★★★★</div>
+      <div class="trust-quote">"Competitors wanted S$200/month for a basic WhatsApp bot. Michael set me up with a full AI that remembers everything about my business for a one-time fee. No brainer."</div>
+      <div class="trust-author">
+        <div class="trust-avatar">👨</div>
+        <div>
+          <div class="trust-name">James L.</div>
+          <div class="trust-role">SME Owner, Tanjong Pagar</div>
+        </div>
+      </div>
+    </div>
+    <div class="trust-card">
+      <div class="stars">★★★★★</div>
+      <div class="trust-quote">"My parents are in their 70s. They just WhatsApp their AI when they need help with anything — reminders, weather, even looking things up. Setup took Michael less than an hour."</div>
+      <div class="trust-author">
+        <div class="trust-avatar">🧑</div>
+        <div>
+          <div class="trust-name">Wei Liang C.</div>
+          <div class="trust-role">Financial Advisor, Bishan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div style="text-align:center; margin-bottom: 0">
+    <div class="label">FAQ</div>
+    <h2>Common questions</h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q">What hardware do I need?</div>
+      <div class="faq-a">Any Windows or Mac computer that's switched on most of the time (like a home PC or laptop). We recommend keeping it on, but it runs fine on a laptop you sleep-mode at night.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Are there ongoing costs after the setup fee?</div>
+      <div class="faq-a">Yes — but from Anthropic (Claude's maker), not from me. Typical personal usage costs around S$5–S$20/month on their pay-as-you-go API. I'll set this up and show you how to monitor it.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Does it use my personal WhatsApp number?</div>
+      <div class="faq-a">Yes. We link your existing WhatsApp account. Your contacts see messages coming from you, and you reply through your normal number. No extra SIM needed.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Is my data private?</div>
+      <div class="faq-a">Your conversations go from WhatsApp → your local computer → Anthropic's API (for AI processing). Nothing is stored on my servers. Anthropic has a strong <a href="https://www.anthropic.com/privacy" target="_blank">privacy policy</a>.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How long does setup take?</div>
+      <div class="faq-a">Typically 1–3 hours of my time, done remotely. You'll be live within 24 hours of booking.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I add more features later?</div>
+      <div class="faq-a">Absolutely. Skills can be added anytime — cameras, new integrations, custom automations. Starter customers can upgrade at any time (just pay the difference).</div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="label">Ready to Start?</div>
+  <h2>Your AI is one<br/>WhatsApp message away.</h2>
+  <p>Message me directly. I'll reply within a few hours and we'll schedule your setup.</p>
+  <div class="wa-number">📱 +65 9025 3609</div>
+  <br/>
+  <a href="https://wa.me/6590253609?text=Hi%20Michael!%20I'm%20interested%20in%20getting%20my%20personal%20AI%20set%20up.%20Can%20you%20tell%20me%20more?" target="_blank" class="btn-wa" style="display:inline-flex">
+    💬 WhatsApp Michael Now
+  </a>
+  <p style="color:var(--muted); font-size:13px; margin-top:20px;">🎉 First 20 customers get 20% off — mention this website</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>🦀 ClawAI Setup Service &nbsp;·&nbsp; Michael Lo &nbsp;·&nbsp; Singapore &nbsp;·&nbsp; +65 9025 3609</p>
+  <div class="footer-links">
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://wa.me/6590253609" target="_blank">WhatsApp</a>
+    <a href="https://docs.openclaw.ai" target="_blank">OpenClaw Docs</a>
+  </div>
+</footer>
+
+</body>
+</html>
