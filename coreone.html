@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClawCore One — Your Private AI Assistant. Plug In. Power On. Done.</title>
+<meta name="description" content="ClawCore One is a plug-and-play mini computer that runs AI locally — no cloud, no subscriptions, no tech skills. Set up in 5 minutes. Works with WhatsApp, Telegram, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050b14;
+    --surface: #0c1624;
+    --border: #1a2840;
+    --green: #00e87a;
+    --green-dim: rgba(0,232,122,0.10);
+    --green-glow: rgba(0,232,122,0.25);
+    --blue: #3b9eff;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #f0f6ff;
+    --muted: #8899b0;
+    --card: #0a1628;
+    --card-hover: #0f1d33;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ============ NAVBAR ============ */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(5, 11, 20, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #001a0d;
+    box-shadow: 0 0 0 0 var(--green-glow);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px var(--green-glow);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-outline:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-dim);
+  }
+
+  .btn-lg {
+    padding: 16px 28px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    padding: 80px 0 100px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 900px;
+    background: radial-gradient(circle, var(--green-dim) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.06em;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 .accent { color: var(--green); }
+  .hero h1 .dim { color: var(--muted); display: block; }
+
+  .hero-subtitle {
+    font-size: clamp(16px, 2vw, 19px);
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto 36px;
+    line-height: 1.6;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .trust-note {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ============ SOCIAL PROOF BAR ============ */
+  .proof-bar {
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    text-align: center;
+  }
+
+  .proof-item .num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--green);
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .proof-item .label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ============ SECTIONS ============ */
+  .section {
+    padding: 100px 0;
+  }
+
+  .section-head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 64px;
+  }
+
+  .section-head h2 {
+    font-size: clamp(30px, 4.5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .section-head p {
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  /* ============ HOW IT WORKS (3-step) ============ */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .step-card:hover {
+    border-color: var(--green);
+    background: var(--card-hover);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,232,122,0.08);
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--green-dim);
+    color: var(--green);
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    border: 1px solid var(--green);
+  }
+
+  .step-card h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .step-card p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ============ IMPACT STATS ============ */
+  .impact {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    text-align: center;
+  }
+
+  .impact-item .big {
+    font-size: clamp(44px, 6vw, 64px);
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .impact-item .desc {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  /* ============ USE CASES ============ */
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .case-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .case-card:hover {
+    border-color: var(--green);
+    background: var(--card-hover);
+    transform: translateY(-4px);
+  }
+
+  .case-icon-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .case-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    background: var(--green-dim);
+    border: 1px solid var(--border);
+  }
+
+  .case-card.blue .case-icon { background: rgba(59,158,255,0.10); border-color: var(--blue); }
+  .case-card.amber .case-icon { background: rgba(245,158,11,0.10); border-color: var(--amber); }
+  .case-card.red .case-icon { background: rgba(239,68,68,0.10); border-color: var(--red); }
+
+  .case-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green-glow);
+  }
+
+  .case-card.blue .case-dot { background: var(--blue); box-shadow: 0 0 12px rgba(59,158,255,0.5); }
+  .case-card.amber .case-dot { background: var(--amber); box-shadow: 0 0 12px rgba(245,158,11,0.5); }
+  .case-card.red .case-dot { background: var(--red); box-shadow: 0 0 12px rgba(239,68,68,0.5); }
+
+  .case-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .case-card p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  /* ============ MOBILE-FIRST (2-col) ============ */
+  .mobile-first {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .two-col h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 20px;
+  }
+
+  .two-col p {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+
+  .feature-list {
+    list-style: none;
+    margin-top: 24px;
+  }
+
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    color: var(--text);
+    font-size: 15px;
+  }
+
+  .feature-list li::before {
+    content: '✓';
+    color: var(--green);
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .device-visual {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--card) 0%, var(--surface) 100%);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 140px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .device-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, var(--green-dim) 0%, transparent 70%);
+  }
+
+  .device-emoji {
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 0 40px var(--green-glow));
+  }
+
+  /* ============ PRICING ============ */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .price-card {
+    background: var(--card);
+    border: 2px solid var(--green);
+    border-radius: 20px;
+    padding: 40px;
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,232,122,0.08);
+  }
+
+  .popular-badge {
+    position: absolute;
+    top: -14px;
+    left: 40px;
+    background: var(--green);
+    color: #001a0d;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .price-card h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 16px 0 8px;
+  }
+
+  .price {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .price-old {
+    font-size: 22px;
+    color: var(--muted);
+    text-decoration: line-through;
+    font-weight: 600;
+  }
+
+  .price-note {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .price-features {
+    list-style: none;
+    margin-bottom: 32px;
+  }
+
+  .price-features li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14.5px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .price-features li::before {
+    content: '✓';
+    color: var(--green);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .price-features li:last-child { border-bottom: none; }
+
+  .side-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .side-card h4 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .side-card p {
+    color: var(--muted);
+    font-size: 14.5px;
+    margin-bottom: 16px;
+    line-height: 1.65;
+  }
+
+  .side-card p:last-child { margin-bottom: 0; }
+
+  .side-card .highlight {
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* ============ FAQ ============ */
+  .faq-list {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .faq-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+
+  .faq-item:hover {
+    border-color: var(--green);
+  }
+
+  .faq-item h4 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .faq-item p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ============ TESTIMONIAL ============ */
+  .testimonial {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .quote-block {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .quote-mark {
+    font-size: 64px;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 16px;
+    font-family: Georgia, serif;
+  }
+
+  .quote-text {
+    font-size: clamp(20px, 2.5vw, 26px);
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--text);
+    margin-bottom: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .quote-author {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ============ FINAL CTA BAND ============ */
+  .cta-band {
+    padding: 100px 0;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #001f10 0%, #003a1f 40%, #002418 100%);
+  }
+
+  .cta-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,232,122,0.15) 0%, transparent 70%);
+  }
+
+  .cta-band-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .cta-band h2 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .cta-band p {
+    font-size: 18px;
+    color: rgba(240,246,255,0.75);
+    margin-bottom: 32px;
+  }
+
+  .cta-band small {
+    display: block;
+    margin-top: 16px;
+    color: rgba(240,246,255,0.5);
+    font-size: 13px;
+  }
+
+  /* ============ FOOTER ============ */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 60px 0 32px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  .footer-brand .logo {
+    margin-bottom: 12px;
+  }
+
+  .footer-brand p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 280px;
+  }
+
+  .footer-col h5 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+  }
+
+  .footer-col li {
+    margin-bottom: 10px;
+  }
+
+  .footer-col a {
+    color: var(--muted);
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .footer-col a:hover { color: var(--green); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 768px) {
+    .container { padding: 0 20px; }
+    .nav-inner { padding: 14px 20px; }
+
+    .nav-links { display: none; }
+    .nav-links.mobile-cta { display: flex; gap: 12px; }
+
+    .hero { padding: 60px 0 70px; }
+    .cta-row .btn { width: 100%; }
+
+    .proof-grid { grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+
+    .section { padding: 70px 0; }
+    .section-head { margin-bottom: 48px; }
+
+    .steps { grid-template-columns: 1fr; }
+    .impact-grid { grid-template-columns: 1fr; gap: 32px; }
+    .cases { grid-template-columns: 1fr; }
+
+    .two-col {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .device-visual { max-width: 320px; margin: 0 auto; font-size: 100px; }
+
+    .pricing-grid { grid-template-columns: 1fr; }
+    .price-card { padding: 32px 24px; }
+    .price { font-size: 44px; }
+
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 24px;
+    }
+    .footer-brand { grid-column: span 2; }
+
+    .footer-bottom { justify-content: center; text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    .proof-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-brand { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#" class="logo">🦀 ClawCore One</a>
+    <div class="nav-links">
+      <a href="#how">Features</a>
+      <a href="#cases">Use Cases</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://www.clawcoreone.com" class="btn btn-primary">Reserve Yours →</a>
+    </div>
+    <div class="nav-links mobile-cta" style="display:none;">
+      <a href="https://www.clawcoreone.com" class="btn btn-primary">Reserve →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="kicker">🔥 EARLY BIRD — 100 UNITS ONLY</div>
+    <h1>
+      <span class="accent">Your Private AI Assistant.</span>
+      <span class="dim">Plug In. Power On. Done.</span>
+    </h1>
+    <p class="hero-subtitle">
+      ClawCore One is a plug-and-play mini computer that runs AI locally — no cloud, no subscriptions, no tech skills needed. Set up in 5 minutes. Works with WhatsApp, Telegram, and more.
+    </p>
+    <div class="cta-row">
+      <a href="https://www.clawcoreone.com" class="btn btn-primary btn-lg">Reserve Now — S$599</a>
+      <a href="#how" class="btn btn-outline btn-lg">See How It Works →</a>
+    </div>
+    <p class="trust-note">Early-bird price · List S$799 · Ships Q1 2027 · 100% refundable deposit</p>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF BAR -->
+<section class="proof-bar">
+  <div class="container">
+    <div class="proof-grid">
+      <div class="proof-item">
+        <div class="num">S$799 → S$599</div>
+        <div class="label">Early Bird Savings</div>
+      </div>
+      <div class="proof-item">
+        <div class="num">5 min</div>
+        <div class="label">Setup Time</div>
+      </div>
+      <div class="proof-item">
+        <div class="num">100%</div>
+        <div class="label">Private — Your Data Stays Home</div>
+      </div>
+      <div class="proof-item">
+        <div class="num">Open Source</div>
+        <div class="label">Built on OpenClaw</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head">
+      <h2>How ClawCore One Works</h2>
+      <p>Three steps. Five minutes. You're live.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Plug In</h3>
+        <p>Connect ClawCore One to your router and power. No monitor, keyboard, or technical setup required. It boots and configures itself.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Connect</h3>
+        <p>Link your WhatsApp, Telegram, or preferred messaging app. Scan one QR code and your AI assistant is live on your phone.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Ask Anything</h3>
+        <p>Send a message or voice note. Your AI handles calendar, reminders, web search, home cameras, email drafts — whatever you need. It remembers you and gets smarter over time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT STATS -->
+<section class="section impact">
+  <div class="container">
+    <div class="impact-grid">
+      <div class="impact-item">
+        <div class="big">5 min</div>
+        <div class="desc">From unboxing to live AI assistant</div>
+      </div>
+      <div class="impact-item">
+        <div class="big">S$0/mo</div>
+        <div class="desc">No subscriptions. Ever. (Just your own API key costs ~S$5–20/mo)</div>
+      </div>
+      <div class="impact-item">
+        <div class="big">100%</div>
+        <div class="desc">Private — all data stays on your device</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="section" id="cases">
+  <div class="container">
+    <div class="section-head">
+      <h2>Built for Everyone</h2>
+      <p>Whether you're a busy parent, a small business owner, or a tech enthusiast — ClawCore One adapts to your life.</p>
+    </div>
+    <div class="cases">
+      <div class="case-card">
+        <div class="case-icon-row">
+          <div class="case-icon">👨‍💼</div>
+          <div class="case-dot"></div>
+        </div>
+        <h3>Busy Professionals</h3>
+        <p>Schedule meetings, draft emails, get briefed on your day — all via WhatsApp voice notes. Your AI remembers your preferences and contacts.</p>
+        <div class="tags">
+          <span class="tag">Calendar</span>
+          <span class="tag">Email</span>
+          <span class="tag">Voice notes</span>
+          <span class="tag">Reminders</span>
+        </div>
+      </div>
+
+      <div class="case-card blue">
+        <div class="case-icon-row">
+          <div class="case-icon">👨‍👩‍👧‍👦</div>
+          <div class="case-dot"></div>
+        </div>
+        <h3>Families</h3>
+        <p>Set up reminders for the kids, check the weather before school, monitor home cameras, and help elderly parents with a simple WhatsApp AI companion.</p>
+        <div class="tags">
+          <span class="tag">Family-friendly</span>
+          <span class="tag">Camera monitoring</span>
+          <span class="tag">Elderly care</span>
+        </div>
+      </div>
+
+      <div class="case-card amber">
+        <div class="case-icon-row">
+          <div class="case-icon">🏪</div>
+          <div class="case-dot"></div>
+        </div>
+        <h3>Small Businesses</h3>
+        <p>Automate customer replies, manage appointments, get daily summaries. One device handles what used to require expensive SaaS subscriptions.</p>
+        <div class="tags">
+          <span class="tag">Customer service</span>
+          <span class="tag">Scheduling</span>
+          <span class="tag">Business automation</span>
+        </div>
+      </div>
+
+      <div class="case-card red">
+        <div class="case-icon-row">
+          <div class="case-icon">🔒</div>
+          <div class="case-dot"></div>
+        </div>
+        <h3>Privacy-First Users</h3>
+        <p>Tired of Big Tech reading your conversations? ClawCore One runs AI locally — your data never leaves your home. Phase 2 adds fully offline AI.</p>
+        <div class="tags">
+          <span class="tag">Local processing</span>
+          <span class="tag">No cloud</span>
+          <span class="tag">Data sovereignty</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOBILE-FIRST 2-COL -->
+<section class="section mobile-first">
+  <div class="container">
+    <div class="two-col">
+      <div>
+        <div class="kicker" style="margin-bottom:20px;">📱 WHATSAPP-NATIVE</div>
+        <h2>Your AI lives on the app you already use.</h2>
+        <p>No new apps to download. No accounts to create. Just message your ClawCore One on WhatsApp or Telegram like you'd text a friend.</p>
+        <p>Send voice notes. Ask questions. Set reminders. Get answers. It's that simple.</p>
+        <ul class="feature-list">
+          <li>Works with WhatsApp, Telegram, and more</li>
+          <li>Voice notes transcribed automatically</li>
+          <li>Persistent memory — remembers you across conversations</li>
+          <li>Proactive alerts and daily briefings</li>
+          <li>No app install, no login, no learning curve</li>
+        </ul>
+      </div>
+      <div class="device-visual">
+        <div class="device-emoji">🦀</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <h2>Simple, Honest Pricing</h2>
+      <p>One device. One price. No hidden fees.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="popular-badge">MOST POPULAR</div>
+        <h3>ClawCore One — Early Bird</h3>
+        <div class="price-row">
+          <div class="price">S$599</div>
+          <div class="price-old">S$799</div>
+        </div>
+        <p class="price-note">One-time purchase · No subscriptions</p>
+        <ul class="price-features">
+          <li>Pre-installed Raspberry Pi 5 mini computer</li>
+          <li>OpenClaw AI platform pre-configured</li>
+          <li>WhatsApp + Telegram integration</li>
+          <li>Voice note support</li>
+          <li>Persistent AI memory</li>
+          <li>Google Calendar integration</li>
+          <li>Camera & home monitoring</li>
+          <li>Proactive reminders & alerts</li>
+          <li>Web search & weather</li>
+          <li>OTA updates — new features automatically</li>
+          <li>Community support + documentation</li>
+        </ul>
+        <a href="https://www.clawcoreone.com" class="btn btn-primary btn-lg" style="width:100%;">Reserve Now — S$599</a>
+      </div>
+
+      <div class="side-card">
+        <h4>💡 What about AI costs?</h4>
+        <p>ClawCore One uses your own API key (Gemini, Claude, or OpenAI). Typical personal usage costs <span class="highlight">S$5–20/month</span> — far less than any AI subscription.</p>
+        <p><span class="highlight">Phase 2 (2027):</span> Fully local AI with Hailo-8L chip. Zero cloud. Zero API costs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="section testimonial">
+  <div class="container">
+    <div class="quote-block">
+      <div class="quote-mark">"</div>
+      <p class="quote-text">I set it up for my parents in under 10 minutes. Now my mum just WhatsApps her AI for reminders, weather, and even to look things up. She loves it.</p>
+      <p class="quote-author">— Early Beta Tester, Singapore</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head">
+      <h2>Frequently Asked Questions</h2>
+      <p>Everything you need to know before you reserve.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h4>What's in the box?</h4>
+        <p>Raspberry Pi 5 mini computer with case, power supply, pre-installed SD card with OpenClaw, ethernet cable, and quick-start guide.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Do I need technical skills?</h4>
+        <p>No. Plug it into your router, scan a QR code, and you're live. Setup takes about 5 minutes.</p>
+      </div>
+      <div class="faq-item">
+        <h4>What AI models does it use?</h4>
+        <p>Phase 1 uses cloud AI (Gemini Flash by default, with option for Claude or GPT). Phase 2 adds a local AI chip for fully offline operation.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Is there a monthly fee?</h4>
+        <p>No fee from us. You'll pay your AI provider directly (typically S$5–20/month for personal use via API).</p>
+      </div>
+      <div class="faq-item">
+        <h4>Is my data private?</h4>
+        <p>Yes. All your conversations and memory stay on the device in your home. Nothing is stored on our servers.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I add features later?</h4>
+        <p>Yes. OpenClaw supports "skills" that add new capabilities — cameras, email, smart home, and more. Install them anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA BAND -->
+<section class="cta-band">
+  <div class="container cta-band-inner">
+    <h2>Ready to Own Your AI?</h2>
+    <p>100 early-bird units at S$599. When they're gone, price goes to S$799.</p>
+    <a href="https://www.clawcoreone.com" class="btn btn-primary btn-lg">Reserve Your ClawCore One →</a>
+    <small>100% refundable deposit · Ships Q1 2027</small>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">🦀 ClawCore One</div>
+        <p>Your private AI assistant. No cloud needed.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#how">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="https://wa.me/6590253609">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Resources</h5>
+        <ul>
+          <li><a href="#">OpenClaw Docs</a></li>
+          <li><a href="#">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 ClawCore. All rights reserved.</div>
+      <div><a href="mailto:hello@clawcoreone.com">hello@clawcoreone.com</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Toggle mobile CTA visibility (pure CSS could handle, but keeping DOM clean)
+  (function() {
+    const desktopLinks = document.querySelector('.nav-links:not(.mobile-cta)');
+    const mobileLinks = document.querySelector('.nav-links.mobile-cta');
+    function sync() {
+      if (window.innerWidth <= 768) {
+        desktopLinks.style.display = 'none';
+        mobileLinks.style.display = 'flex';
+      } else {
+        desktopLinks.style.display = 'flex';
+        mobileLinks.style.display = 'none';
+      }
+    }
+    sync();
+    window.addEventListener('resize', sync);
+  })();
+</script>
+
+</body>
+</html>
